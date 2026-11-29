@@ -2,7 +2,7 @@ import { requireAthlete } from "@/lib/auth";
 import { getConnected } from "@/lib/compare";
 import { Signpost } from "@/components/ui";
 
-export const metadata = { title: "Training" };
+export const metadata = { title: "Velostrava" };
 
 /** Where you land after logging in: your own dashboard, or the comparison. */
 export default async function StartPage() {
@@ -14,7 +14,7 @@ export default async function StartPage() {
   return (
     <main className="flex min-h-dvh flex-col bg-teal px-6 text-white" style={{ paddingTop: "env(safe-area-inset-top)" }}>
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center">
-        <h1 className="text-2xl font-extrabold tracking-tight">{first ? `Hi, ${first}` : "Training"}</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight">{first ? `Hi, ${first}` : "Velostrava"}</h1>
         <p className="mb-8 mt-2 text-sm text-teal-ink">Which way today?</p>
         <Signpost
           arms={[

@@ -31,7 +31,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           ))}
         </div>
 
-        <h1 className="text-2xl font-extrabold tracking-tight">Training</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight">Velostrava</h1>
         <p className="mt-2 text-sm text-teal-ink">Your fitness, power and goals, read from your own Strava history.</p>
 
         {error && (
