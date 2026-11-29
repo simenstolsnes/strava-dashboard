@@ -3,7 +3,7 @@ import { getPowerData, getProfile, getProgress } from "@/lib/queries";
 import { Card, Empty, Stat } from "@/components/ui";
 import { MonthlyPowerChart, PowerCurveChart, TrendChart } from "@/components/charts";
 import { curveLabel, shortDate } from "@/lib/format";
-import { DecouplingCard, WhyRefHr } from "./shared";
+import { DecouplingCard, HrrcCard, WhyRefHr } from "./shared";
 
 /** Cycling: power (FTP, curve, bests) and aerobic progress on the bike. Was the Power tab. */
 export async function CyclingSection({ me }: { me: number }) {
@@ -42,7 +42,8 @@ export async function CyclingSection({ me }: { me: number }) {
       <>
         <Empty>No rides with a power meter synced yet. Zwift and trainer rides will show up here.</Empty>
         {aerobic}
-        <DecouplingCard rows={progress.decoupling.ride} sport="ride" />
+        <HrrcCard points={progress.hrrcBySport.ride} threshold={progress.threshold} sport="ride" />
+      <DecouplingCard rows={progress.decoupling.ride} sport="ride" />
       </>
     );
   }
@@ -172,6 +173,7 @@ export async function CyclingSection({ me }: { me: number }) {
 
       {aerobic}
 
+      <HrrcCard points={progress.hrrcBySport.ride} threshold={progress.threshold} sport="ride" />
       <DecouplingCard rows={progress.decoupling.ride} sport="ride" />
 
       {p.powerZones && ftp && (

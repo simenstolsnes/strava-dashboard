@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { requireAthlete } from "@/lib/auth";
-import { getGoals, getOverview, getProfile, sportGroup, tssOf } from "@/lib/queries";
+import { day, getGoals, getOverview, getProfile, sportGroup, tssOf } from "@/lib/queries";
+import { getPlannedOn } from "@/lib/calendar";
+import { today } from "@/lib/time";
 import { trailGrade } from "@/lib/guidance";
 import { keyFacts } from "@/lib/facts";
 import { Card, Empty, GradeMark, PageTitle, Signpost, SportDot, Stat, TextLink, ZoneBars, type Arm } from "@/components/ui";
 import { FitnessChart, SportHoursChart } from "@/components/charts";
-import { km, longDate } from "@/lib/format";
+import { km, longDate, planMeta } from "@/lib/format";
 import { ActivityRow } from "@/components/activity-row";
 
 export const metadata = { title: "Today" };
@@ -14,7 +16,8 @@ const hm = (s: number) => `${Math.floor(s / 3600)}:${String(Math.round((s % 3600
 
 export default async function TodayPage() {
   const me = await requireAthlete();
-  const [o, profile, goals] = await Promise.all([getOverview(me), getProfile(me), getGoals(me)]);
+  const t = today();
+  const [o, profile, goals, plans] = await Promise.all([getOverview(me), getProfile(me), getGoals(me), getPlannedOn(me, t)]);
   const first = profile.name.split(" ")[0] || "there";
   const date = new Date().toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/Oslo" });
 
@@ -41,11 +44,25 @@ export default async function TodayPage() {
   // Form advice is carried by the signpost and grade; only the extra flags show here.
   const warnings = o.advice.filter((a) => a.title.startsWith("Fitness rising fast") || a.title.includes("zone 1–2"));
 
-  const arms: Arm[] = [];
+  // Today's plan from the calendar comes first. A plan counts as done once a session of
+  // that sport has been logged today (each session ticks off one plan).
+  const doneToday = o.recent.filter((a) => day(a) === t).map((a) => sportGroup(a.sport_type));
+  const arms: Arm[] = plans.map((p) => {
+    const i = doneToday.indexOf(p.sport);
+    if (i >= 0) doneToday.splice(i, 1);
+    return {
+      tone: i >= 0 ? "done" : "next",
+      label: i >= 0 ? "Done" : "Plan",
+      title: p.title,
+      meta: planMeta(p) || undefined,
+      href: "/calendar",
+    };
+  });
   if (o.suggestion) {
     arms.push({
-      tone: "next",
-      label: "Next",
+      // With a plan for today, the rule-based suggestion steps back to an outlined idea
+      tone: plans.length ? "example" : "next",
+      label: plans.length ? "Idea" : "Next",
       title: o.suggestion.title,
       meta: o.suggestion.meta || undefined,
       href: o.suggestion.basis ? `/activities/${o.suggestion.basis.id}` : undefined,

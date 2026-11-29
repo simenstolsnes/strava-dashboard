@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Card, Empty } from "@/components/ui";
+import { TrendChart } from "@/components/charts";
 import { shortDate } from "@/lib/format";
 
 /** Why progress is measured at one fixed heart rate (shared by the cycling and running trends). */
@@ -77,6 +78,51 @@ export function DecouplingCard({ rows, sport }: { rows: DecouplingRow[]; sport: 
       <p className="mt-2 text-xs text-ink-2">
         Only meaningful for steady efforts. Intervals, hilly routes and group sessions will show high or negative values.
       </p>
+    </Card>
+  );
+}
+
+type HrrcPoint = { date: string; name: string; value: number; trend: number; from: number | null };
+
+const HRRC_SESSIONS = { all: "sessions", ride: "rides", run: "runs" } as const;
+
+/** Heart-rate recovery after hard efforts, for one sport or all of them. */
+export function HrrcCard({ points, threshold, sport }: { points: HrrcPoint[]; threshold: number | null; sport: "all" | "ride" | "run" }) {
+  const sessions = HRRC_SESSIONS[sport];
+  return (
+    <Card
+      title={sport === "all" ? "Heart-rate recovery (HRRc), all sports" : `Heart-rate recovery (HRRc), ${sport === "ride" ? "cycling" : "running"}`}
+      subtitle={
+        threshold
+          ? `Largest 60-second heart-rate drop in ${sessions} starting at ${threshold} bpm or above. Higher = faster recovery.`
+          : "Needs heart-rate zones from Strava."
+      }
+      info={
+        <>
+          <p>
+            <strong className="text-ink">What it is:</strong> HRRc measures how quickly you recover after a hard effort. It
+            is the largest drop in heart rate over 60 seconds, starting from a heart rate of at least threshold. The faster
+            or greater the drop, the better your recovery (PEZ Cycling News).
+          </p>
+          <p className="mt-2">
+            <strong className="text-ink">Your threshold:</strong> {threshold ?? "–"} bpm, the bottom of your Strava zone 4
+            (“Threshold”). Sessions that never reach it have no HRRc.
+          </p>
+          <p className="mt-2">
+            Compare like with like: a full stop after an interval drops faster than easy pedalling or jogging, and heat,
+            caffeine and fatigue slow recovery.{" "}
+            {sport === "all"
+              ? "Riding and running recover differently, so the Cycling and Running tabs show each on its own."
+              : "A rising trend over weeks is the signal."}
+          </p>
+        </>
+      }
+    >
+      {points.length >= 3 ? (
+        <TrendChart data={points} label="HRRc" kind="bpm" />
+      ) : (
+        <Empty>Not enough {sessions} reaching threshold yet. Older sessions fill in as the history refresh runs.</Empty>
+      )}
     </Card>
   );
 }

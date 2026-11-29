@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import type { CalendarDay, PlannedWorkout } from "@/lib/calendar";
 import type { SportGroup } from "@/lib/queries";
-import { duration, hmin } from "@/lib/format";
+import { hmin, planMeta } from "@/lib/format";
 import { Card, Icon, SPORT_COLOR, SportDot } from "@/components/ui";
-import { createPlanned, deletePlanned } from "./actions";
+import { createPlanned, deletePlanned, updatePlanned } from "./actions";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const SPORTS: { value: SportGroup; label: string }[] = [
@@ -23,13 +23,6 @@ const longDay = (date: string) =>
 /** A planned session: an open ring in the sport's colour (done sessions are filled dots). */
 function PlanRing({ group }: { group: SportGroup }) {
   return <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full border-2" style={{ borderColor: SPORT_COLOR[group] }} aria-hidden />;
-}
-
-function planMeta(p: PlannedWorkout) {
-  const parts: string[] = [];
-  if (p.duration_s) parts.push(duration(p.duration_s));
-  if (p.distance_m) parts.push(`${+(p.distance_m / 1000).toFixed(1)} km`);
-  return parts.join(" · ");
 }
 
 export function CalendarView({ days, today, garmin }: { days: CalendarDay[]; today: string; garmin: boolean }) {
@@ -191,7 +184,17 @@ function Mini({ label, value, unit }: { label: string; value: string | number; u
 
 function PlannedRow({ p }: { p: PlannedWorkout }) {
   const [pending, start] = useTransition();
+  const [editing, setEditing] = useState(false);
   const meta = planMeta(p);
+
+  if (editing) {
+    return (
+      <li className="px-1 py-3">
+        <EditPlan p={p} onDone={() => setEditing(false)} />
+      </li>
+    );
+  }
+
   return (
     <li className={`flex items-start gap-3 px-1 py-2.5 ${pending ? "opacity-50" : ""}`}>
       <span className="mt-1.5">
@@ -202,16 +205,115 @@ function PlannedRow({ p }: { p: PlannedWorkout }) {
         {meta && <p className="num text-xs text-ink-2">{meta}</p>}
         {p.notes && <p className="mt-1 whitespace-pre-line text-xs text-ink-2">{p.notes}</p>}
       </div>
-      <button
-        type="button"
-        disabled={pending}
-        onClick={() => start(() => deletePlanned(p.id))}
-        className="shrink-0 rounded-md px-2 py-1 text-xs font-semibold text-ink-2 hover:text-critical"
-        aria-label={`Remove ${p.title}`}
-      >
-        Remove
-      </button>
+      <div className="flex shrink-0 gap-1">
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => setEditing(true)}
+          className="rounded-md px-2 py-1 text-xs font-semibold text-teal hover:underline"
+          aria-label={`Edit ${p.title}`}
+        >
+          Edit
+        </button>
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => start(() => deletePlanned(p.id))}
+          className="rounded-md px-2 py-1 text-xs font-semibold text-ink-2 hover:text-critical"
+          aria-label={`Remove ${p.title}`}
+        >
+          Remove
+        </button>
+      </div>
     </li>
+  );
+}
+
+/** The inputs shared by "Plan a session" and "Edit". With `withDate`, the session can move to another day. */
+function PlanFields({ p, date, withDate }: { p?: PlannedWorkout; date: string; withDate?: boolean }) {
+  return (
+    <>
+      {withDate ? (
+        <label className="block text-xs text-muted">
+          Date
+          <input name="date" type="date" required defaultValue={date} className={`${input} mt-1`} />
+        </label>
+      ) : (
+        <input type="hidden" name="date" value={date} />
+      )}
+      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2">
+        <label className="text-xs text-muted">
+          Sport
+          <select name="sport" defaultValue={p?.sport ?? "ride"} className={`${input} mt-1`}>
+            {SPORTS.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-xs text-muted">
+          Session
+          <input name="title" maxLength={80} defaultValue={p?.title} placeholder="e.g. 3×10 min threshold" className={`${input} mt-1`} />
+        </label>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <label className="text-xs text-muted">
+          Duration (min)
+          <input
+            name="minutes"
+            type="number"
+            min="0"
+            step="any"
+            inputMode="decimal"
+            defaultValue={p?.duration_s ? +(p.duration_s / 60).toFixed(1) : undefined}
+            className={`${input} mt-1`}
+          />
+        </label>
+        <label className="text-xs text-muted">
+          Distance (km, optional)
+          <input
+            name="km"
+            type="number"
+            min="0"
+            step="any"
+            inputMode="decimal"
+            defaultValue={p?.distance_m ? +(p.distance_m / 1000).toFixed(2) : undefined}
+            className={`${input} mt-1`}
+          />
+        </label>
+      </div>
+      <label className="block text-xs text-muted">
+        Notes (optional)
+        <textarea name="notes" rows={2} maxLength={500} defaultValue={p?.notes ?? undefined} className={`${input} mt-1`} />
+      </label>
+    </>
+  );
+}
+
+function EditPlan({ p, onDone }: { p: PlannedWorkout; onDone: () => void }) {
+  const [pending, start] = useTransition();
+  return (
+    <form
+      action={(fd) =>
+        start(async () => {
+          await updatePlanned(p.id, fd);
+          onDone();
+        })
+      }
+      className="space-y-3"
+      aria-label={`Edit ${p.title}`}
+    >
+      <PlanFields p={p} date={p.date} withDate />
+      <div className="flex gap-2">
+        <button disabled={pending} className="rounded-lg bg-teal px-4 py-2 text-sm font-semibold text-white hover:bg-teal-dark disabled:opacity-60">
+          {pending ? "Saving…" : "Save"}
+        </button>
+        <button type="button" onClick={onDone} className="rounded-lg px-4 py-2 text-sm text-ink-2">
+          Cancel
+        </button>
+      </div>
+    </form>
   );
 }
 
@@ -245,37 +347,7 @@ function PlanForm({ date, first }: { date: string; first: boolean }) {
       className="space-y-3 border-t border-hairline pt-4"
     >
       <h3 className="label">Plan a session</h3>
-      <input type="hidden" name="date" value={date} />
-      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2">
-        <label className="text-xs text-muted">
-          Sport
-          <select name="sport" defaultValue="ride" className={`${input} mt-1`}>
-            {SPORTS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="text-xs text-muted">
-          Session
-          <input name="title" maxLength={80} placeholder="e.g. 3×10 min threshold" className={`${input} mt-1`} />
-        </label>
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        <label className="text-xs text-muted">
-          Duration (min)
-          <input name="minutes" type="number" min="0" step="any" inputMode="decimal" className={`${input} mt-1`} />
-        </label>
-        <label className="text-xs text-muted">
-          Distance (km, optional)
-          <input name="km" type="number" min="0" step="any" inputMode="decimal" className={`${input} mt-1`} />
-        </label>
-      </div>
-      <label className="block text-xs text-muted">
-        Notes (optional)
-        <textarea name="notes" rows={2} maxLength={500} className={`${input} mt-1`} />
-      </label>
+      <PlanFields date={date} />
       <button disabled={pending} className="rounded-lg bg-teal px-4 py-2 text-sm font-semibold text-white hover:bg-teal-dark disabled:opacity-60">
         {pending ? "Saving…" : "Add to plan"}
       </button>

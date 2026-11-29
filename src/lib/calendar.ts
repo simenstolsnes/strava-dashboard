@@ -29,6 +29,18 @@ export type CalendarDay = {
   wellness: CalendarWellness | null;
 };
 
+/** Sessions planned for one day, in the order they were added. */
+export async function getPlannedOn(athleteId: number, date: string): Promise<PlannedWorkout[]> {
+  return check(
+    await db()
+      .from("planned_workouts")
+      .select("id,date,sport,title,duration_s,distance_m,notes")
+      .eq("athlete_id", athleteId)
+      .eq("date", date)
+      .order("created_at"),
+  ) as PlannedWorkout[];
+}
+
 /** "YYYY-MM" for the month a date falls in, shifted by `by` months. */
 export function shiftMonth(month: string, by: number) {
   const d = new Date(`${month}-01T00:00:00Z`);

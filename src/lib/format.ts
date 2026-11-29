@@ -57,3 +57,11 @@ export const hmin = (hours: number) => {
   const total = Math.round(hours * 60);
   return `${Math.floor(total / 60)}h ${String(total % 60).padStart(2, "0")}m`;
 };
+
+/** "1:30:00 · 18 km" for a planned session; empty when neither is set. */
+export function planMeta(p: { duration_s: number | null; distance_m: number | null }) {
+  const parts: string[] = [];
+  if (p.duration_s) parts.push(duration(p.duration_s));
+  if (p.distance_m) parts.push(`${+(p.distance_m / 1000).toFixed(1)} km`);
+  return parts.join(" · ");
+}

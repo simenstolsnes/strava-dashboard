@@ -1,7 +1,7 @@
 import { getProfile, getProgress } from "@/lib/queries";
 import { Card, Empty } from "@/components/ui";
 import { TrendChart } from "@/components/charts";
-import { DecouplingCard, WhyRefHr } from "./shared";
+import { DecouplingCard, HrrcCard, WhyRefHr } from "./shared";
 
 /** Running: aerobic progress on foot. */
 export async function RunningSection({ me }: { me: number }) {
@@ -27,6 +27,8 @@ export async function RunningSection({ me }: { me: number }) {
       >
         {p.runs.length >= 3 ? <TrendChart data={p.runs} label="Pace" kind="pace" /> : <Empty>Not enough runs with heart rate yet.</Empty>}
       </Card>
+
+      <HrrcCard points={p.hrrcBySport.run} threshold={p.threshold} sport="run" />
 
       <DecouplingCard rows={p.decoupling.run} sport="run" />
     </>

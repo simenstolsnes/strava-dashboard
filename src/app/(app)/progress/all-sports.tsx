@@ -1,43 +1,14 @@
 import { getProgress } from "@/lib/queries";
-import { Card, Empty } from "@/components/ui";
-import { SportHoursChart, TrendChart } from "@/components/charts";
+import { Card } from "@/components/ui";
+import { SportHoursChart } from "@/components/charts";
+import { HrrcCard } from "./shared";
 
 /** Across sports: recovery after hard efforts, volume and energy. */
 export async function AllSportsSection({ me }: { me: number }) {
   const p = await getProgress(me);
   return (
     <>
-      <Card
-        title="Heart-rate recovery (HRRc)"
-        subtitle={
-          p.threshold
-            ? `Largest 60-second heart-rate drop starting at ${p.threshold} bpm or above. Higher = faster recovery.`
-            : "Needs heart-rate zones from Strava."
-        }
-        info={
-          <>
-            <p>
-              <strong className="text-ink">What it is:</strong> HRRc measures how quickly you recover after a hard
-              effort. It is the largest drop in heart rate over 60 seconds, starting from a heart rate of at least
-              threshold. The faster or greater the drop, the better your recovery (PEZ Cycling News).
-            </p>
-            <p className="mt-2">
-              <strong className="text-ink">Your threshold:</strong> {p.threshold ?? "–"} bpm, the bottom of your Strava
-              zone 4 (“Threshold”). Sessions that never reach it have no HRRc.
-            </p>
-            <p className="mt-2">
-              Compare like with like: a full stop after an interval drops faster than easy pedalling, and heat,
-              caffeine and fatigue slow recovery. A rising trend over weeks is the signal.
-            </p>
-          </>
-        }
-      >
-        {p.hrrc.length >= 3 ? (
-          <TrendChart data={p.hrrc} label="HRRc" kind="bpm" />
-        ) : (
-          <Empty>Not enough sessions reaching threshold yet. Older sessions fill in as the history refresh runs.</Empty>
-        )}
-      </Card>
+      <HrrcCard points={p.hrrc} threshold={p.threshold} sport="all" />
 
       <Card title="Monthly hours" subtitle="By sport">
         <SportHoursChart data={p.monthly} by="month" />

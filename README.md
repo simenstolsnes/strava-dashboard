@@ -17,9 +17,9 @@ Phone / browser ◀────────────────────�
 | Page | What's on it |
 |---|---|
 | **Today** | Fitness, fatigue, form, rule-based suggestions, this week vs 4-week average, HR zones (28 d), latest activities |
-| **Calendar** | Month view: past sessions with key numbers and Garmin resting HR, sleep score and sleep duration per day; plan future sessions (sport, duration, distance, notes) |
+| **Calendar** | Month view: past sessions with key numbers and Garmin resting HR, sleep score and sleep duration per day; plan future sessions (sport, duration, distance, notes), edit or move them to another day. Today's plan also shows on **Today** |
 | **Activities** | All sessions by month, filter by sport → detail page with HR / power / pace / elevation streams, zones, NP / IF / TSS, laps, power curve vs 90-day best, private notes |
-| **Progress** | Split by sport. **Cycling:** FTP / eFTP, W/kg, power curve (90 d vs previous 90 d vs all), best efforts, monthly bests, power at a fixed heart rate, decoupling. **Running:** pace at a fixed heart rate, decoupling. **All sports:** heart-rate recovery, monthly hours and calories. (`/power` redirects here.) |
+| **Progress** | Split by sport. **Cycling:** FTP / eFTP, W/kg, power curve (90 d vs previous 90 d vs all), best efforts, monthly bests, power at a fixed heart rate, heart-rate recovery, decoupling. **Running:** pace at a fixed heart rate, heart-rate recovery, decoupling. **All sports:** heart-rate recovery across sports, monthly hours and calories. (`/power` redirects here.) |
 | **Recovery** | From Garmin: last night's sleep (stages, score), resting HR and VO2 max vs your normal, heart rate through a day, and trends (1 month → all) for sleep, sleep score, resting HR, VO2 max, Body Battery, stress and steps |
 | **Goals** | Volume (km / hours / sessions per week, month or year), power for a duration, FTP, fitness level |
 | **Compare** | You vs friends over 4 weeks, 3 months, this year or 12 months: time in activity, sessions, load, ride distance / time / elevation / speed, average and max power, best 5 / 20 min, FTP, W/kg, sport mix, fitness and form, Garmin recovery averages, and a running-total race chart |
