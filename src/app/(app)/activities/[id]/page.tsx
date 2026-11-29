@@ -84,7 +84,7 @@ export default async function ActivityPage({ params }: PageProps<"/activities/[i
       {extra.description && <p className="-mt-2 whitespace-pre-line text-sm text-ink-2">{extra.description}</p>}
 
       <Card>
-        <div className="grid grid-cols-3 gap-x-3 gap-y-4">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3">
           {a.distance > 0 && <Stat label="Distance" value={km(a.distance, 2).replace(" km", "")} unit="km" />}
           <Stat label="Moving time" value={duration(a.moving_time)} />
           {a.distance > 0 && (isRun ? <Stat label="Pace" value={pace(a.average_speed).replace(" /km", "")} unit="/km" /> : <Stat label="Speed" value={kmh(a.average_speed).replace(" km/h", "")} unit="km/h" />)}
