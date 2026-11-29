@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
     // (revalidatePath) and "Sync now" (router.refresh) still show fresh data.
     staleTimes: { dynamic: 30 },
   },
+  // Power now lives under Progress → Cycling (old bookmarks and home-screen links)
+  redirects() {
+    return [{ source: "/power", destination: "/progress", permanent: false }];
+  },
   turbopack: {
     rules: {
       "*.css": {

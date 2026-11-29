@@ -470,12 +470,15 @@ export async function getProgress(athleteId: number) {
       .map((a) => ({ date: day(a), name: a.name, value: Math.round(a.metrics!.efficiency_factor! * refHr) })),
   );
 
-  const hrrc = rolling(
-    [...acts]
-      .reverse()
-      .filter((a) => day(a) >= since && a.metrics?.hrrc != null)
-      .map((a) => ({ date: day(a), name: a.name, value: a.metrics!.hrrc!, from: a.metrics!.hrrc_from })),
-  );
+  // HRRc per sport, each with its own trend (recovery differs between riding and running)
+  const hrrcFor = (g: SportGroup) =>
+    rolling(
+      [...acts]
+        .reverse()
+        .filter((a) => day(a) >= since && a.metrics?.hrrc != null && sportGroup(a.sport_type) === g)
+        .map((a) => ({ date: day(a), name: a.name, value: a.metrics!.hrrc!, from: a.metrics!.hrrc_from })),
+    );
+  const hrrcBySport = { ride: hrrcFor("ride"), run: hrrcFor("run") };
 
   const months = Array.from({ length: 12 }, (_, i) => {
     const d = new Date(`${monthStart(t)}T00:00:00Z`);
@@ -497,13 +500,16 @@ export async function getProgress(athleteId: number) {
     return { month: m, ride: h("ride"), run: h("run"), strength: h("strength"), other: h("other") };
   });
 
-  const decoupling = acts
-    .filter((a) => a.metrics?.decoupling != null && a.moving_time >= 3600 && sportGroup(a.sport_type) !== "strength")
-    .slice(0, 10)
-    .map((a) => ({ id: a.id, name: a.name, date: a.start_date_local, sport: a.sport_type, value: a.metrics!.decoupling! }));
+  // Latest 10 steady-enough sessions per sport
+  const decouplingFor = (g: "ride" | "run") =>
+    acts
+      .filter((a) => a.metrics?.decoupling != null && a.moving_time >= 3600 && sportGroup(a.sport_type) === g)
+      .slice(0, 10)
+      .map((a) => ({ id: a.id, name: a.name, date: a.start_date_local, sport: a.sport_type, value: a.metrics!.decoupling! }));
+  const decoupling = { ride: decouplingFor("ride"), run: decouplingFor("run") };
 
   const threshold = profile.hrZones && profile.hrZones.length >= 4 ? profile.hrZones[3].min : null;
-  return { refHr, runs, rides, monthly, decoupling, hrrc, threshold, calories, kcalCoverage };
+  return { refHr, runs, rides, monthly, decoupling, hrrcBySport, threshold, calories, kcalCoverage };
 }
 
 // ---------- Goals ----------

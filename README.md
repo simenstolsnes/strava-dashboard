@@ -17,9 +17,9 @@ Phone / browser ◀────────────────────�
 | Page | What's on it |
 |---|---|
 | **Today** | Fitness, fatigue, form, rule-based suggestions, this week vs 4-week average, HR zones (28 d), latest activities |
-| **Power** | FTP / eFTP, W/kg, power curve (90 d vs previous 90 d vs all), best efforts, monthly bests |
+| **Calendar** | Month view: past sessions with key numbers and Garmin resting HR, sleep score and sleep duration per day; plan future sessions (sport, duration, distance, notes), edit or move them to another day. Today's plan also shows on **Today** |
 | **Activities** | All sessions by month, filter by sport → detail page with HR / power / pace / elevation streams, zones, NP / IF / TSS, laps, power curve vs 90-day best, private notes |
-| **Progress** | Running pace and cycling power at a fixed heart rate over 12 months, monthly hours, aerobic decoupling |
+| **Progress** | Split by sport. **Cycling:** FTP / eFTP, W/kg, power curve (90 d vs previous 90 d vs all), best efforts, monthly bests, power at a fixed heart rate, heart-rate recovery, decoupling. **Running:** pace at a fixed heart rate, heart-rate recovery, decoupling. **All sports:** monthly hours and calories. (`/power` redirects here.) |
 | **Recovery** | From Garmin: last night's sleep (stages, score), resting HR and VO2 max vs your normal, heart rate through a day, and trends (1 month → all) for sleep, sleep score, resting HR, VO2 max, Body Battery, stress and steps |
 | **Goals** | Volume (km / hours / sessions per week, month or year), power for a duration, FTP, fitness level |
 | **Compare** | You vs friends over 4 weeks, 3 months, this year or 12 months: time in activity, sessions, load, ride distance / time / elevation / speed, average and max power, best 5 / 20 min, FTP, W/kg, sport mix, fitness and form, Garmin recovery averages, and a running-total race chart |
@@ -173,6 +173,7 @@ src/lib/sync.ts         Strava → database: fetch, compute, store
 src/lib/strava.ts       Strava API client with token refresh and rate-limit tracking
 src/lib/garmin.ts       Garmin Personal API client + wellness sync
 src/lib/recovery.ts     database → Recovery page data
+src/lib/calendar.ts     database → Calendar month (sessions, plans, Garmin)
 src/lib/queries.ts      database → page data (overview, power, progress, goals, advice rules)
 src/lib/compare.ts      database → Compare page (everyone side by side)
 src/lib/people.ts       who may log in (you + FRIENDS) and their Strava / Garmin keys
