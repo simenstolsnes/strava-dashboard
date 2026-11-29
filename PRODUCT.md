@@ -47,7 +47,7 @@ grounds guidance in the owner's own history and preferences rather than generic 
 - **Metrics must adapt to the activity type**: power-centric for rides with a power meter, pace/HR for runs,
   HR/effort for HIIT and strength, terrain for outdoor rides and trail runs. A wide set of metrics is welcome
   as long as each one is relevant to the activity shown.
-- Pages: Today, Power, Activities (+ detail), Progress, Goals, Settings.
+- Pages: Today, Calendar, Activities (+ detail), Progress (Cycling / Running / All sports), Recovery, Goals, Settings.
 - Goals: volume per week/month/year, power for a duration, FTP, fitness level.
 - Private notes ("how did it feel") per activity.
 - Estimated values (fitness model, eFTP, pace/power at a fixed HR) must be labelled as estimates, distinct

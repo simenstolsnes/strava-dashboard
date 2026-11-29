@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 const TABS = [
   { href: "/", label: "Today", icon: "M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10" },
-  { href: "/power", label: "Power", icon: "M13 2L4 14h7l-1 8 9-12h-7l1-8z" },
+  { href: "/calendar", label: "Calendar", icon: "M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM4 10h16M8 3v4M16 3v4" },
   { href: "/activities", label: "Activities", icon: "M4 6h16M4 12h16M4 18h10" },
   { href: "/progress", label: "Progress", icon: "M3 17l6-6 4 4 8-8M15 7h6v6" },
   { href: "/recovery", label: "Recovery", icon: "M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" },

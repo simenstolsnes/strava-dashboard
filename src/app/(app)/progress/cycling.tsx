@@ -1,21 +1,48 @@
 import Link from "next/link";
-import { requireAthlete } from "@/lib/auth";
-import { getPowerData } from "@/lib/queries";
-import { Card, Empty, PageTitle, Stat } from "@/components/ui";
-import { MonthlyPowerChart, PowerCurveChart } from "@/components/charts";
+import { getPowerData, getProfile, getProgress } from "@/lib/queries";
+import { Card, Empty, Stat } from "@/components/ui";
+import { MonthlyPowerChart, PowerCurveChart, TrendChart } from "@/components/charts";
 import { curveLabel, shortDate } from "@/lib/format";
+import { DecouplingCard, WhyRefHr } from "./shared";
 
-export const metadata = { title: "Power" };
+/** Cycling: power (FTP, curve, bests) and aerobic progress on the bike. Was the Power tab. */
+export async function CyclingSection({ me }: { me: number }) {
+  const [p, progress, profile] = await Promise.all([getPowerData(me), getProgress(me), getProfile(me)]);
 
-export default async function PowerPage() {
-  const me = await requireAthlete();
-  const p = await getPowerData(me);
+  const aerobic = (
+    <Card
+      title={`Estimated cycling power at ${progress.refHr} bpm`}
+      subtitle="From each ride with a power meter lasting 30 min or more. Higher = fitter."
+      info={
+        <>
+          <p>
+            <strong className="text-ink">How it is estimated:</strong> for each ride we divide Normalized Power by average
+            heart rate (watts per beat), then work out the power that gives at {progress.refHr} bpm.
+          </p>
+          <p className="mt-2">
+            <strong className="text-ink">Why only rides of 30 min or more?</strong> Heart rate lags behind effort and
+            needs about 10 minutes to settle, so short rides overstate how efficient you are.
+          </p>
+          <p className="mt-2">
+            <WhyRefHr refHr={progress.refHr} z2min={profile.hrZones?.[1]?.min} />
+          </p>
+        </>
+      }
+    >
+      {progress.rides.length >= 3 ? (
+        <TrendChart data={progress.rides} label="Power" kind="watts" />
+      ) : (
+        <Empty>Not enough rides of 30 min or more with power and heart rate yet.</Empty>
+      )}
+    </Card>
+  );
 
   if (!p.curve.length) {
     return (
       <>
-        <PageTitle wide>Power</PageTitle>
         <Empty>No rides with a power meter synced yet. Zwift and trainer rides will show up here.</Empty>
+        {aerobic}
+        <DecouplingCard rows={progress.decoupling.ride} sport="ride" />
       </>
     );
   }
@@ -27,9 +54,7 @@ export default async function PowerPage() {
 
   return (
     <>
-      <PageTitle wide sub={`${p.rideCount90} rides with power in the last 90 days`}>Power</PageTitle>
-      <div className="max-w-3xl space-y-4">
-
+      <p className="-mt-1 text-xs text-ink-2">{p.rideCount90} rides with power in the last 90 days</p>
       <Card>
         <div className="grid grid-cols-3 gap-3">
           <Stat
@@ -145,6 +170,10 @@ export default async function PowerPage() {
         <MonthlyPowerChart data={p.monthly} />
       </Card>
 
+      {aerobic}
+
+      <DecouplingCard rows={progress.decoupling.ride} sport="ride" />
+
       {p.powerZones && ftp && (
         <Card title="Your power zones" subtitle="From Strava">
           <ul className="num space-y-1 text-sm">
@@ -158,7 +187,6 @@ export default async function PowerPage() {
           </ul>
         </Card>
       )}
-      </div>
     </>
   );
 }
