@@ -6,9 +6,9 @@ import "./globals.css";
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Training", template: "%s · Training" },
+  title: { default: "Velostrava", template: "%s · Velostrava" },
   description: "Personal training dashboard built on Strava data",
-  appleWebApp: { capable: true, title: "Training", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Velostrava", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {

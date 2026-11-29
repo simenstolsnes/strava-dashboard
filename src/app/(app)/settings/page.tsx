@@ -3,6 +3,7 @@ import { getFtp, getProfile, getSyncStatus } from "@/lib/queries";
 import { Card, PageTitle } from "@/components/ui";
 import { saveCompare, saveFtp } from "./actions";
 import { SyncButton } from "./sync-button";
+import { InstallCard } from "@/components/install-app";
 
 export const metadata = { title: "Settings" };
 
@@ -14,6 +15,8 @@ export default async function SettingsPage() {
     <>
       <PageTitle wide sub={profile.name}>Settings</PageTitle>
       <div className="max-w-3xl space-y-4">
+
+      <InstallCard />
 
       <Card title="FTP" subtitle={`In use: ${ftp.ftp ?? "–"} W (${ftp.source}). Used for TSS, intensity and W/kg.`}>
         <form action={saveFtp} className="flex gap-2">

@@ -1,4 +1,4 @@
-# Training dashboard
+# Velostrava
 
 A personal, mobile-first training dashboard built on Strava data (plus Garmin wellness data): fitness / fatigue / form,
 power curves, heart-rate zones, aerobic progress, goals and workout suggestions.

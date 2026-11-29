@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BottomNav } from "@/components/nav";
 import { ViewSwitch } from "@/components/view-switch";
+import { InstallCatcher } from "@/components/install-app";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -12,7 +13,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
               <rect x="1" y="3" width="18" height="5" rx="1" fill="var(--rust)" />
               <rect x="8" y="3" width="4" height="15" rx="1" fill="var(--rust)" />
             </svg>
-            Training
+            Velostrava
           </Link>
           <div className="flex items-center gap-1">
             <ViewSwitch />
@@ -27,6 +28,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       </header>
       <main className="mx-auto max-w-6xl px-4 pb-28 pt-4">{children}</main>
       <BottomNav />
+      <InstallCatcher />
     </div>
   );
 }
