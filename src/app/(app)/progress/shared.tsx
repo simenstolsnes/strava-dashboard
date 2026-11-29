@@ -84,14 +84,12 @@ export function DecouplingCard({ rows, sport }: { rows: DecouplingRow[]; sport: 
 
 type HrrcPoint = { date: string; name: string; value: number; trend: number; from: number | null };
 
-const HRRC_SESSIONS = { all: "sessions", ride: "rides", run: "runs" } as const;
-
-/** Heart-rate recovery after hard efforts, for one sport or all of them. */
-export function HrrcCard({ points, threshold, sport }: { points: HrrcPoint[]; threshold: number | null; sport: "all" | "ride" | "run" }) {
-  const sessions = HRRC_SESSIONS[sport];
+/** Heart-rate recovery after hard efforts, for one sport. */
+export function HrrcCard({ points, threshold, sport }: { points: HrrcPoint[]; threshold: number | null; sport: "ride" | "run" }) {
+  const sessions = sport === "ride" ? "rides" : "runs";
   return (
     <Card
-      title={sport === "all" ? "Heart-rate recovery (HRRc), all sports" : `Heart-rate recovery (HRRc), ${sport === "ride" ? "cycling" : "running"}`}
+      title={`Heart-rate recovery (HRRc), ${sport === "ride" ? "cycling" : "running"}`}
       subtitle={
         threshold
           ? `Largest 60-second heart-rate drop in ${sessions} starting at ${threshold} bpm or above. Higher = faster recovery.`
@@ -110,10 +108,7 @@ export function HrrcCard({ points, threshold, sport }: { points: HrrcPoint[]; th
           </p>
           <p className="mt-2">
             Compare like with like: a full stop after an interval drops faster than easy pedalling or jogging, and heat,
-            caffeine and fatigue slow recovery.{" "}
-            {sport === "all"
-              ? "Riding and running recover differently, so the Cycling and Running tabs show each on its own."
-              : "A rising trend over weeks is the signal."}
+            caffeine and fatigue slow recovery. A rising trend over weeks is the signal.
           </p>
         </>
       }

@@ -1,15 +1,12 @@
 import { getProgress } from "@/lib/queries";
 import { Card } from "@/components/ui";
 import { SportHoursChart } from "@/components/charts";
-import { HrrcCard } from "./shared";
 
-/** Across sports: recovery after hard efforts, volume and energy. */
+/** Across sports: volume and energy. Heart-rate recovery lives under Cycling and Running. */
 export async function AllSportsSection({ me }: { me: number }) {
   const p = await getProgress(me);
   return (
     <>
-      <HrrcCard points={p.hrrc} threshold={p.threshold} sport="all" />
-
       <Card title="Monthly hours" subtitle="By sport">
         <SportHoursChart data={p.monthly} by="month" />
       </Card>

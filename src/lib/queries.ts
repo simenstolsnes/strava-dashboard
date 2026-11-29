@@ -470,15 +470,14 @@ export async function getProgress(athleteId: number) {
       .map((a) => ({ date: day(a), name: a.name, value: Math.round(a.metrics!.efficiency_factor! * refHr) })),
   );
 
-  // HRRc for all sports, and per sport with its own trend (recovery differs between riding and running)
-  const hrrcFor = (g: SportGroup | null) =>
+  // HRRc per sport, each with its own trend (recovery differs between riding and running)
+  const hrrcFor = (g: SportGroup) =>
     rolling(
       [...acts]
         .reverse()
-        .filter((a) => day(a) >= since && a.metrics?.hrrc != null && (!g || sportGroup(a.sport_type) === g))
+        .filter((a) => day(a) >= since && a.metrics?.hrrc != null && sportGroup(a.sport_type) === g)
         .map((a) => ({ date: day(a), name: a.name, value: a.metrics!.hrrc!, from: a.metrics!.hrrc_from })),
     );
-  const hrrc = hrrcFor(null);
   const hrrcBySport = { ride: hrrcFor("ride"), run: hrrcFor("run") };
 
   const months = Array.from({ length: 12 }, (_, i) => {
@@ -510,7 +509,7 @@ export async function getProgress(athleteId: number) {
   const decoupling = { ride: decouplingFor("ride"), run: decouplingFor("run") };
 
   const threshold = profile.hrZones && profile.hrZones.length >= 4 ? profile.hrZones[3].min : null;
-  return { refHr, runs, rides, monthly, decoupling, hrrc, hrrcBySport, threshold, calories, kcalCoverage };
+  return { refHr, runs, rides, monthly, decoupling, hrrcBySport, threshold, calories, kcalCoverage };
 }
 
 // ---------- Goals ----------

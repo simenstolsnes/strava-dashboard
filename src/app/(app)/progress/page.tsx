@@ -10,7 +10,7 @@ export const metadata = { title: "Progress" };
 const CATEGORIES = [
   { key: "ride", label: "Cycling", sub: "Power, FTP and your aerobic engine on the bike." },
   { key: "run", label: "Running", sub: "Your aerobic engine on foot. Last 12 months." },
-  { key: "all", label: "All sports", sub: "Recovery, volume and energy across sports. Last 12 months." },
+  { key: "all", label: "All sports", sub: "Volume and energy across sports. Last 12 months." },
 ] as const;
 type Category = (typeof CATEGORIES)[number]["key"];
 
